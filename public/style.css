@@ -1,0 +1,244 @@
+/* ===== RESET ===== */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0f1419;
+  color: white;
+}
+
+/* ===== LAYOUT GENERAL ===== */
+.container {
+  display: flex;
+  justify-content: center;
+}
+
+/* ===== COLUMNA CENTRAL ===== */
+.main {
+  width: 100%;
+  max-width: 600px;
+  padding: 15px;
+}
+
+/* ===== HEADER ===== */
+header {
+  font-size: 22px;
+  font-weight: bold;
+  padding: 10px 0;
+}
+
+/* ===== POST CREATION ===== */
+.create-post {
+  background: #1c1f23;
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+  resize: none;
+}
+
+/* ===== BOTONES ===== */
+button {
+  background: #1d9bf0;
+  border: none;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+button:hover {
+  background: #1a8cd8;
+}
+
+/* ===== POST CARD ===== */
+.post {
+  background: #1c1f23;
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+/* USER */
+.user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+/* AVATAR */
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #1d9bf0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+/* TEXT */
+.post p {
+  margin: 10px 0;
+}
+
+/* ACTIONS */
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.actions button {
+  background: #2f3336;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .main {
+    padding: 10px;
+  }
+
+  header {
+    text-align: center;
+  }
+}
+.profile-card {
+  background: #1c1f23;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  text-align: center;
+  color: white;
+}
+
+.avatar-large {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: #1d9bf0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  margin: 0 auto 10px;
+  font-weight: bold;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.profile-card {
+  background: #111;
+  color: white;
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.avatar-large {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #1da1f2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  margin: auto;
+  font-weight: bold;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 15px;
+}
+
+.stats div {
+  text-align: center;
+}
+
+.stats b {
+  display: block;
+  font-size: 18px;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0f1419;
+  color: white;
+}
+
+/* CENTRAR APP */
+.container {
+  display: flex;
+  justify-content: center;
+}
+
+.main {
+  width: 600px;
+}
+
+/* POST CARD */
+.post {
+  background: #1a1f24;
+  padding: 15px;
+  border-radius: 15px;
+  margin-bottom: 15px;
+}
+
+/* USER HEADER */
+.user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* AVATAR */
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #1da1f2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+/* BOTONES */
+button {
+  border: none;
+  padding: 8px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  margin-right: 5px;
+}
+
+button:hover {
+  opacity: 0.8;
+}
+
+/* LIKE COLOR */
+button:nth-child(1) {
+  background: #1da1f2;
+  color: white;
+}

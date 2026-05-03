@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Red Social</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="container">
+
+    <div class="main">
+
+      <header>Mini Red Social</header>
+
+      <!-- AUTH -->
+      <div id="auth">
+        <h2>Login</h2>
+
+        <input id="loginEmail" type="email" placeholder="Email">
+        <input id="loginPassword" type="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+
+        <h2>Register</h2>
+
+        <input id="regUser" type="text" placeholder="Username">
+        <input id="regEmail" type="email" placeholder="Email">
+        <input id="regPass" type="password" placeholder="Password">
+        <button onclick="register()">Register</button>
+      </div>
+
+      <!-- APP -->
+      <div id="app" style="display:none;">
+
+        <div class="create-post">
+          <input id="postContent" type="text" placeholder="¿Qué estás pensando?">
+          <button onclick="createPost()">Publicar</button>
+        </div>
+
+        <h2>Posts</h2>
+        <div id="posts"></div>
+
+        <button onclick="logout()">Logout</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+
+</body>
+</html>
