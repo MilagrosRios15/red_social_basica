@@ -8,6 +8,18 @@
 
 <body>
 
+  <!-- NAVBAR LIMPIO -->
+  <!-- FIX: empieza oculto -->
+  <nav class="navbar" id="navbar" style="display:none;">
+    <div class="nav-left">
+      <h3>MiniSocial</h3>
+    </div>
+
+    <div class="nav-right">
+      <button onclick="logout()">Cerrar Sesion</button>
+    </div>
+  </nav>
+
   <div class="container">
 
     <div class="main">
@@ -15,33 +27,63 @@
       <header>Mini Red Social</header>
 
       <!-- AUTH -->
-      <div id="auth">
-        <h2>Login</h2>
+      <div id="auth" class="auth-container">
 
-        <input id="loginEmail" type="email" placeholder="Email">
-        <input id="loginPassword" type="password" placeholder="Password">
-        <button onclick="login()">Login</button>
+        <!-- LOGIN -->
+        <div class="auth-box" id="loginBox">
+          <h2>Iniciar sesión</h2>
 
-        <h2>Register</h2>
+          <input id="loginEmail" type="email" placeholder="Email">
+          <input id="loginPassword" type="password" placeholder="Contraseña">
 
-        <input id="regUser" type="text" placeholder="Username">
-        <input id="regEmail" type="email" placeholder="Email">
-        <input id="regPass" type="password" placeholder="Password">
-        <button onclick="register()">Register</button>
+          <button onclick="login()">Entrar</button>
+
+          <p class="switch-text">
+            ¿No tenés cuenta?
+            <a href="#" onclick="toggleAuth()">Registrate</a>
+          </p>
+        </div>
+
+        <!-- REGISTER -->
+        <div class="auth-box" id="registerBox" style="display:none;">
+          <h2>Crear cuenta</h2>
+
+          <input id="regUser" type="text" placeholder="Usuario">
+          <input id="regEmail" type="email" placeholder="Email">
+          <input id="regPass" type="password" placeholder="Contraseña">
+
+          <button onclick="register()">Registrarme</button>
+
+          <p class="switch-text">
+            ¿Ya tenés cuenta?
+            <a href="#" onclick="toggleAuth()">Iniciar sesión</a>
+          </p>
+        </div>
+
       </div>
 
       <!-- APP -->
       <div id="app" style="display:none;">
 
-        <div class="create-post">
-          <input id="postContent" type="text" placeholder="¿Qué estás pensando?">
-          <button onclick="createPost()">Publicar</button>
+        <!-- PERFIL -->
+        <div id="profile" style="display:none;">
+          <h2>Mi Perfil</h2>
+          <div id="profileInfo"></div>
         </div>
 
-        <h2>Posts</h2>
-        <div id="posts"></div>
+        <!-- FEED -->
+        <div id="feed">
 
-        <button onclick="logout()">Logout</button>
+          <div class="create-post">
+            <input id="postContent" type="text" placeholder="¿Qué estás pensando?">
+            <button onclick="createPost()">Publicar</button>
+          </div>
+
+          <h2>Posts</h2>
+          <div id="posts"></div>
+
+        </div>
+
       </div>
 
     </div>

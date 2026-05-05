@@ -1,4 +1,6 @@
-/* ===== RESET ===== */
+/* =========================
+   RESET
+========================= */
 body {
   margin: 0;
   font-family: Arial, sans-serif;
@@ -6,67 +8,93 @@ body {
   color: white;
 }
 
-/* ===== LAYOUT GENERAL ===== */
+/* =========================
+   LAYOUT
+========================= */
 .container {
   display: flex;
   justify-content: center;
 }
 
-/* ===== COLUMNA CENTRAL ===== */
 .main {
   width: 100%;
   max-width: 600px;
   padding: 15px;
 }
 
-/* ===== HEADER ===== */
+/* =========================
+   HEADER
+========================= */
 header {
   font-size: 22px;
   font-weight: bold;
   padding: 10px 0;
 }
 
-/* ===== POST CREATION ===== */
+/* =========================
+   CREATE POST
+========================= */
 .create-post {
-  background: #1c1f23;
+  background: #16181c;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 14px;
   margin-bottom: 15px;
+  border: 1px solid #2f3336;
 }
 
+/* =========================
+   INPUTS
+========================= */
+input,
 textarea {
   width: 100%;
   padding: 10px;
-  border-radius: 10px;
-  border: none;
+  border-radius: 12px;
+  border: 1px solid #2f3336;
+  background: #0f1419;
+  color: white;
   outline: none;
   resize: none;
 }
 
-/* ===== BOTONES ===== */
+/* =========================
+   BOTONES (ESTILO X)
+========================= */
 button {
-  background: #1d9bf0;
-  border: none;
+  background: transparent;
+  border: 1px solid #2f3336;
   color: white;
-  padding: 8px 12px;
-  border-radius: 20px;
+  padding: 6px 12px;
+  border-radius: 999px;
   cursor: pointer;
   margin-top: 8px;
+  transition: 0.2s;
 }
 
 button:hover {
-  background: #1a8cd8;
+  background: #1d9bf0;
+  border-color: #1d9bf0;
 }
 
-/* ===== POST CARD ===== */
+/* =========================
+   POST CARD
+========================= */
 .post {
-  background: #1c1f23;
-  padding: 12px;
-  border-radius: 12px;
+  background: #16181c;
+  padding: 14px;
+  border-radius: 16px;
   margin-bottom: 12px;
+  border: 1px solid #2f3336;
+  transition: 0.2s;
 }
 
-/* USER */
+.post:hover {
+  background: #1a1d22;
+}
+
+/* =========================
+   USER ROW
+========================= */
 .user {
   display: flex;
   align-items: center;
@@ -74,89 +102,50 @@ button:hover {
   margin-bottom: 8px;
 }
 
-/* AVATAR */
+.user b {
+  font-size: 14px;
+}
+
+/* =========================
+   AVATAR (TIPO X)
+========================= */
 .avatar {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #1d9bf0;
+  background: linear-gradient(135deg, #1d9bf0, #0a66c2);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: bold;
+  color: white;
+  text-transform: uppercase;
 }
 
-/* TEXT */
+/* =========================
+   TEXT POST
+========================= */
 .post p {
   margin: 10px 0;
 }
 
-/* ACTIONS */
-.actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.actions button {
-  background: #2f3336;
-  padding: 6px 10px;
-  border-radius: 12px;
-  font-size: 12px;
-}
-
-/* ===== RESPONSIVE ===== */
-@media (max-width: 600px) {
-  .main {
-    padding: 10px;
-  }
-
-  header {
-    text-align: center;
-  }
-}
+/* =========================
+   PROFILE
+========================= */
 .profile-card {
-  background: #1c1f23;
+  background: #16181c;
   padding: 15px;
-  border-radius: 12px;
+  border-radius: 14px;
   margin-bottom: 15px;
   text-align: center;
-  color: white;
-}
-
-.avatar-large {
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  background: #1d9bf0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 30px;
-  margin: 0 auto 10px;
-  font-weight: bold;
-}
-
-.stats {
-  display: flex;
-  justify-content: space-around;
-  margin-top: 10px;
-  font-size: 14px;
-}
-.profile-card {
-  background: #111;
-  color: white;
-  padding: 20px;
-  border-radius: 15px;
-  margin-bottom: 20px;
-  text-align: center;
+  border: 1px solid #2f3336;
 }
 
 .avatar-large {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: #1da1f2;
+  background: #1d9bf0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -165,6 +154,9 @@ button:hover {
   font-weight: bold;
 }
 
+/* =========================
+   STATS
+========================= */
 .stats {
   display: flex;
   justify-content: space-around;
@@ -179,66 +171,74 @@ button:hover {
   display: block;
   font-size: 18px;
 }
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
+
+/* =========================
+   RESPONSIVE
+========================= */
+@media (max-width: 600px) {
+  .main {
+    padding: 10px;
+  }
+
+  header {
+    text-align: center;
+  }
+}
+.auth-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 60px;
+}
+
+.auth-box {
+  background: #16181c;
+  padding: 25px;
+  border-radius: 16px;
+  width: 320px;
+  text-align: center;
+  border: 1px solid #2f3336;
+}
+
+.auth-box input {
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
   background: #0f1419;
   color: white;
 }
 
-/* CENTRAR APP */
-.container {
-  display: flex;
-  justify-content: center;
+.switch-text {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #aaa;
 }
 
-.main {
-  width: 600px;
-}
-
-/* POST CARD */
-.post {
-  background: #1a1f24;
-  padding: 15px;
-  border-radius: 15px;
-  margin-bottom: 15px;
-}
-
-/* USER HEADER */
-.user {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-/* AVATAR */
-.avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #1da1f2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-}
-
-/* BOTONES */
-button {
-  border: none;
-  padding: 8px 12px;
-  border-radius: 20px;
+.switch-text a {
+  color: #1d9bf0;
   cursor: pointer;
-  margin-right: 5px;
+  text-decoration: none;
 }
 
-button:hover {
-  opacity: 0.8;
+.navbar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 15px;
+  background: #0f1419;
+  border-bottom: 1px solid #2f3336;
 }
 
-/* LIKE COLOR */
-button:nth-child(1) {
-  background: #1da1f2;
-  color: white;
+.nav-left {
+  width: 100%;
+}
+
+.nav-right {
+  width: 100%;
+}
+
+.nav-right button {
+  margin-top: 5px;
 }

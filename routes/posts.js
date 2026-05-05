@@ -21,7 +21,7 @@ router.get("/users", async (req, res) => {
 });
 
 // =========================
-// POSTS LISTAR
+// POSTS LISTAR (FIX LIKE COUNT REAL)
 // =========================
 router.get("/posts", auth, async (req, res) => {
   try {
@@ -29,12 +29,14 @@ router.get("/posts", auth, async (req, res) => {
       SELECT 
         p.id,
         p.content,
-        p.likes_count,
         p.created_at,
         p.user_id,
-        u.username
+        u.username,
+        COUNT(l.post_id) AS likes_count
       FROM posts p
       JOIN users u ON p.user_id = u.id
+      LEFT JOIN likes l ON l.post_id = p.id
+      GROUP BY p.id, u.username
       ORDER BY p.created_at DESC
     `);
 
@@ -55,13 +57,15 @@ router.get("/posts/:id", auth, async (req, res) => {
       SELECT 
         p.id,
         p.content,
-        p.likes_count,
-        p.user_id,
         p.created_at,
-        u.username
+        p.user_id,
+        u.username,
+        COUNT(l.post_id) AS likes_count
       FROM posts p
       JOIN users u ON p.user_id = u.id
+      LEFT JOIN likes l ON l.post_id = p.id
       WHERE p.id = $1
+      GROUP BY p.id, u.username
     `, [id]);
 
     if (result.rows.length === 0) {
@@ -75,7 +79,7 @@ router.get("/posts/:id", auth, async (req, res) => {
 });
 
 // =========================
-// PROFILE
+// PROFILE (SIN CAMBIOS)
 // =========================
 router.get("/profile", auth, async (req, res) => {
   try {
@@ -96,10 +100,6 @@ router.get("/profile", auth, async (req, res) => {
       GROUP BY u.id
     `, [userId]);
 
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Usuario no encontrado" });
-    }
-
     res.json(result.rows[0]);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -113,10 +113,6 @@ router.post("/posts", auth, async (req, res) => {
   try {
     const { content } = req.body;
     const user_id = req.user.id;
-
-    if (!content) {
-      return res.status(400).json({ error: "Contenido requerido" });
-    }
 
     const result = await pool.query(
       "INSERT INTO posts(user_id, content) VALUES ($1, $2) RETURNING *",
@@ -184,39 +180,6 @@ router.delete("/posts/:id", auth, async (req, res) => {
 });
 
 // =========================
-// LIKES
-// =========================
-router.post("/likes/:postId", auth, async (req, res) => {
-  try {
-    const { postId } = req.params;
-    const user_id = req.user.id;
-
-    const existing = await pool.query(
-      "SELECT * FROM likes WHERE user_id = $1 AND post_id = $2",
-      [user_id, postId]
-    );
-
-    if (existing.rows.length > 0) {
-      await pool.query(
-        "DELETE FROM likes WHERE user_id = $1 AND post_id = $2",
-        [user_id, postId]
-      );
-
-      return res.json({ message: "Like eliminado" });
-    }
-
-    await pool.query(
-      "INSERT INTO likes(user_id, post_id) VALUES ($1, $2)",
-      [user_id, postId]
-    );
-
-    res.json({ message: "Like agregado" });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-// =========================
 // FOLLOW
 // =========================
 router.post("/follow/:id", auth, async (req, res) => {
@@ -229,7 +192,9 @@ router.post("/follow/:id", auth, async (req, res) => {
     }
 
     await pool.query(
-      "INSERT INTO followers (follower_id, following_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+      `INSERT INTO followers (follower_id, following_id)
+       VALUES ($1, $2)
+       ON CONFLICT DO NOTHING`,
       [follower_id, following_id]
     );
 
@@ -238,5 +203,70 @@ router.post("/follow/:id", auth, async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
+// =========================
+// LIKE (SIN CAMBIOS EN FRONT, SOLO DB CORRECTA)
+// =========================
+router.post("/likes/:postId", auth, async (req, res) => {
+  try {
+    const user_id = req.user.id;
+    const post_id = req.params.postId;
+
+    const existing = await pool.query(
+      "SELECT * FROM likes WHERE user_id = $1 AND post_id = $2",
+      [user_id, post_id]
+    );
+
+    if (existing.rows.length > 0) {
+      await pool.query(
+        "DELETE FROM likes WHERE user_id = $1 AND post_id = $2",
+        [user_id, post_id]
+      );
+
+      return res.json({ message: "Like eliminado" });
+    }
+
+    await pool.query(
+      "INSERT INTO likes (user_id, post_id) VALUES ($1, $2)",
+      [user_id, post_id]
+    );
+
+    res.json({ message: "Like agregado" });
+
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.get("/profile/followers", auth, async (req, res) => {
+  const userId = req.user.id;
+
+  const result = await pool.query(`
+    SELECT u.id, u.username
+    FROM seguidores s
+    JOIN usuarios u ON u.id = s.seguidor_id
+    WHERE s.seguido_id = $1
+  `, [userId]);
+
+  res.json(result.rows);
+});
+
+router.get("/profile/following", auth, async (req, res) => {
+  const userId = req.user.id;
+
+  const result = await pool.query(`
+    SELECT u.id, u.username
+    FROM seguidores s
+    JOIN usuarios u ON u.id = s.seguido_id
+    WHERE s.seguidor_id = $1
+  `, [userId]);
+
+  res.json(result.rows);
+});
+
+
+
+
+
 
 module.exports = router;

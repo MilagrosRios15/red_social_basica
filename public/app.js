@@ -11,28 +11,28 @@ function getToken() {
   return localStorage.getItem("token");
 }
 
-async function authFetch(url, options = {}) {
-  const res = await fetch(url, {
-    ...options,
-    headers: {
-      ...(options.headers || {}),
-      "Authorization": `Bearer ${getToken()}`
-    }
-  });
-
-  // SI EL TOKEN ES INVÁLIDO
-  if (res.status === 401) {
-    logout();
-    return null;
-  }
-
-  return res;
-}
-
-
 function logout() {
   localStorage.removeItem("token");
+
+  const navbar = document.querySelector(".navbar");
+  if (navbar) navbar.style.display = "none";
+
   location.reload();
+}
+
+// =========================
+// VISTAS
+// =========================
+function showFeed() {
+  document.getElementById("feed").style.display = "block";
+  document.getElementById("profile").style.display = "none";
+  loadPosts();
+}
+
+function showProfileView() {
+  document.getElementById("feed").style.display = "none";
+  document.getElementById("profile").style.display = "block";
+  loadProfile();
 }
 
 // =========================
@@ -56,10 +56,8 @@ async function login() {
   }
 
   saveToken(data.token);
-
   showApp();
-  loadProfile();
-  loadPosts();
+  showFeed();
 }
 
 // =========================
@@ -84,12 +82,8 @@ async function register() {
   }
 
   saveToken(data.token);
-
-  alert("Usuario creado y logueado");
-
   showApp();
-  loadProfile();
-  loadPosts();
+  showFeed();
 }
 
 // =========================
@@ -98,67 +92,68 @@ async function register() {
 function showApp() {
   document.getElementById("auth").style.display = "none";
   document.getElementById("app").style.display = "block";
+
+  const navbar = document.querySelector(".navbar");
+  if (navbar) navbar.style.display = "flex";
 }
 
-// =========================
 // =========================
 // PROFILE
 // =========================
 async function loadProfile() {
   const token = getToken();
+  if (!token) return;
 
-  // si no hay token, no intentes pegarle a la API
-  if (!token) {
-    console.warn("No hay token");
-    return;
-  }
+  const headers = { Authorization: `Bearer ${token}` };
 
-  try {
-    const res = await fetch(`${API}/profile`, {
-      method: "GET",
-      headers: {
-        "Authorization": `Bearer ${token}`
-      }
-    });
+  const profileRes = await fetch(`${API}/profile`, { headers });
+  const profile = await profileRes.json();
 
-    // si el token expiró o es inválido
-    if (!res.ok) {
-      console.error("Error profile:", res.status);
-      return;
-    }
+  const followersRes = await fetch(`${API}/profile/followers`, { headers });
+  const followers = await followersRes.json();
 
-    const data = await res.json();
+  const followingRes = await fetch(`${API}/profile/following`, { headers });
+  const following = await followingRes.json();
 
-    // seguridad extra por si la API devuelve null
-    if (!data) {
-      console.error("Profile vacío");
-      return;
-    }
+  const postsRes = await fetch(`${API}/posts`, { headers });
+  const posts = await postsRes.json();
 
-    const container = document.getElementById("profile");
-    if (!container) return;
+  const myPosts = posts
+    .filter(p => p.user_id === profile.id)
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
-    container.innerHTML = `
-      <div class="profile-card">
-        <div class="avatar-large">
-          ${data.username ? data.username[0].toUpperCase() : "?"}
-        </div>
+  document.getElementById("profile").innerHTML = `
+    <h2>@${profile.username}</h2>
 
-        <h2>@${data.username || "usuario"}</h2>
+    <div class="stats">
+      <div><b>${profile.posts}</b><br>Posts</div>
+      <div><b>${profile.followers}</b><br>Followers</div>
+      <div><b>${profile.following}</b><br>Following</div>
+    </div>
 
-        <div class="stats">
-          <div><b>${data.posts || 0}</b><br>Posts</div>
-          <div><b>${data.followers || 0}</b><br>Followers</div>
-          <div><b>${data.following || 0}</b><br>Following</div>
-        </div>
+    <hr>
+
+    <h3>Mis posts</h3>
+    ${myPosts.map(p => `
+      <div class="post">
+        <p>${p.content}</p>
+        <small>❤️ ${p.likes_count || 0}</small>
       </div>
-    `;
+    `).join("")}
 
-  } catch (err) {
-    console.error("Error inesperado profile:", err);
-  }
+    <hr>
+
+    <h3>Seguidores</h3>
+    <ul>
+      ${followers.map(f => `<li>@${f.username}</li>`).join("")}
+    </ul>
+
+    <h3>Siguiendo</h3>
+    <ul>
+      ${following.map(f => `<li>@${f.username}</li>`).join("")}
+    </ul>
+  `;
 }
-
 
 // =========================
 // CREATE POST
@@ -166,7 +161,7 @@ async function loadProfile() {
 async function createPost() {
   const content = document.getElementById("postContent").value;
 
-  await fetch(`${API}/posts/transaction`, {
+  await fetch(`${API}/posts`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -180,120 +175,79 @@ async function createPost() {
 }
 
 // =========================
-// =========================
-// LOAD POSTS
+// LOAD POSTS (CON AVATAR)
 // =========================
 async function loadPosts() {
-  const token = getToken();
-  if (!token) return;
-
-  try {
-    const res = await fetch(`${API}/posts`, {
-      method: "GET",
-      headers: {
-        "Authorization": `Bearer ${token}`
-      }
-    });
-
-    // si falla auth o server
-    if (!res.ok) {
-      console.error("Error posts:", res.status);
-      return;
-    }
-
-    const data = await res.json();
-
-    const container = document.getElementById("posts");
-    if (!container) return;
-
-    container.innerHTML = "";
-
-    // 🔥 validación CLAVE (evita tu error actual)
-    if (!Array.isArray(data)) {
-      console.error("Posts inválidos:", data);
-      return;
-    }
-
-    let userId;
-    try {
-      const payload = JSON.parse(atob(token.split(".")[1]));
-      userId = payload.id;
-    } catch (e) {
-      console.error("Token inválido");
-      return;
-    }
-
-    data.forEach(p => {
-      const isOwner = p.user_id === userId;
-
-      const html = `
-        <div class="post">
-
-          <div class="user">
-            <div class="avatar">
-              ${p.username ? p.username[0].toUpperCase() : "?"}
-            </div>
-            <b>@${p.username || "unknown"}</b>
-          </div>
-
-          <p id="content-${p.id}">${p.content}</p>
-
-          <input id="edit-${p.id}" value="${p.content}" style="display:none;" />
-
-          <small>❤️ ${p.likes_count || 0}</small>
-
-          <br><br>
-
-          <button onclick="likePost(${p.id})">❤️ Like</button>
-
-          ${isOwner ? `
-            <button onclick="showEdit(${p.id})">✏️ Editar</button>
-
-            <button id="save-${p.id}" onclick="saveEdit(${p.id})" style="display:none;">
-              💾 Guardar
-            </button>
-
-            <button onclick="deletePost(${p.id})">🗑️ Borrar</button>
-          ` : `
-            <button onclick="followUser(${p.user_id})">Seguir</button>
-          `}
-
-        </div>
-      `;
-
-      container.innerHTML += html;
-    });
-
-  } catch (err) {
-    console.error("Error inesperado posts:", err);
-  }
-}
-
-// =========================
-// LIKE
-// =========================
-async function likePost(postId) {
-  await fetch(`${API}/likes/${postId}`, {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${getToken()}`
-    }
+  const res = await fetch(`${API}/posts`, {
+    headers: { Authorization: `Bearer ${getToken()}` }
   });
 
-  loadPosts();
+  const data = await res.json();
+
+  const container = document.getElementById("posts");
+  container.innerHTML = "";
+
+  let userId;
+  try {
+    userId = JSON.parse(atob(getToken().split(".")[1])).id;
+  } catch {}
+
+  data.forEach(p => {
+    const isOwner = p.user_id === userId;
+    const initial = p.username ? p.username[0].toUpperCase() : "?";
+
+    container.innerHTML += `
+      <div class="post">
+
+        <div class="user">
+          <div class="avatar">${initial}</div>
+          <b>@${p.username}</b>
+        </div>
+
+        <p id="text-${p.id}">${p.content}</p>
+
+        <textarea id="edit-${p.id}" style="display:none; width:100%;">${p.content}</textarea>
+
+        <small>❤️ ${p.likes_count || 0}</small>
+
+        <br><br>
+
+        <button onclick="likePost(${p.id})">Like</button>
+
+        ${isOwner ? `
+          <button onclick="enableEdit(${p.id})">Editar</button>
+          <button onclick="saveEdit(${p.id})">Guardar</button>
+          <button onclick="cancelEdit(${p.id})">Cancelar</button>
+          <button onclick="deletePost(${p.id})">Borrar</button>
+        ` : `
+          <button onclick="followUser(${p.user_id})">Seguir</button>
+        `}
+      </div>
+    `;
+  });
 }
 
 // =========================
 // EDIT
 // =========================
-function showEdit(id) {
-  document.getElementById(`content-${id}`).style.display = "none";
-  document.getElementById(`edit-${id}`).style.display = "inline";
-  document.getElementById(`save-${id}`).style.display = "inline";
+function enableEdit(id) {
+  document.getElementById(`text-${id}`).style.display = "none";
+  document.getElementById(`edit-${id}`).style.display = "block";
+}
+
+function cancelEdit(id) {
+  const text = document.getElementById(`text-${id}`);
+  const textarea = document.getElementById(`edit-${id}`);
+
+  textarea.value = text.innerText;
+
+  text.style.display = "block";
+  textarea.style.display = "none";
 }
 
 async function saveEdit(id) {
-  const newContent = document.getElementById(`edit-${id}`).value;
+  const textarea = document.getElementById(`edit-${id}`);
+  const text = document.getElementById(`text-${id}`);
 
   await fetch(`${API}/posts/${id}`, {
     method: "PUT",
@@ -301,7 +255,22 @@ async function saveEdit(id) {
       "Content-Type": "application/json",
       "Authorization": `Bearer ${getToken()}`
     },
-    body: JSON.stringify({ content: newContent })
+    body: JSON.stringify({ content: textarea.value })
+  });
+
+  text.innerText = textarea.value;
+
+  text.style.display = "block";
+  textarea.style.display = "none";
+}
+
+// =========================
+// LIKE
+// =========================
+async function likePost(id) {
+  await fetch(`${API}/likes/${id}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${getToken()}` }
   });
 
   loadPosts();
@@ -311,13 +280,9 @@ async function saveEdit(id) {
 // DELETE
 // =========================
 async function deletePost(id) {
-  if (!confirm("¿Seguro querés borrar este post?")) return;
-
   await fetch(`${API}/posts/${id}`, {
     method: "DELETE",
-    headers: {
-      "Authorization": `Bearer ${getToken()}`
-    }
+    headers: { Authorization: `Bearer ${getToken()}` }
   });
 
   loadPosts();
@@ -327,15 +292,28 @@ async function deletePost(id) {
 // FOLLOW
 // =========================
 async function followUser(id) {
-  const res = await fetch(`${API}/follow/${id}`, {
+  await fetch(`${API}/follow/${id}`, {
     method: "POST",
-    headers: {
-      "Authorization": `Bearer ${getToken()}`
-    }
+    headers: { Authorization: `Bearer ${getToken()}` }
   });
 
-  const data = await res.json();
-  alert(data.message || data.error || "OK");
+  alert("Ahora sigues a este usuario");
+}
+
+// =========================
+// TOGGLE AUTH
+// =========================
+function toggleAuth() {
+  const login = document.getElementById("loginBox");
+  const register = document.getElementById("registerBox");
+
+  if (login.style.display === "none") {
+    login.style.display = "block";
+    register.style.display = "none";
+  } else {
+    login.style.display = "none";
+    register.style.display = "block";
+  }
 }
 
 // =========================
@@ -343,6 +321,6 @@ async function followUser(id) {
 // =========================
 if (getToken()) {
   showApp();
-  loadProfile();
-  loadPosts();
+  showFeed();
 }
+
