@@ -3,7 +3,7 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
 // =========================
-// REGISTER
+// REGISTER (Tu código original)
 // =========================
 const register = async (req, res) => {
   try {
@@ -48,7 +48,7 @@ const register = async (req, res) => {
 };
 
 // =========================
-// LOGIN
+// LOGIN (Tu código original)
 // =========================
 const login = async (req, res) => {
   try {

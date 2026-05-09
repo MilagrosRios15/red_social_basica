@@ -98,7 +98,7 @@ function showApp() {
 }
 
 // =========================
-// PROFILE
+// PROFILE (Ajustado a tus rutas de backend)
 // =========================
 async function loadProfile() {
   const token = getToken();
@@ -106,14 +106,9 @@ async function loadProfile() {
 
   const headers = { Authorization: `Bearer ${token}` };
 
+  // Tu backend ya devuelve posts, seguidores y seguidos en el endpoint /profile
   const profileRes = await fetch(`${API}/profile`, { headers });
   const profile = await profileRes.json();
-
-  const followersRes = await fetch(`${API}/profile/followers`, { headers });
-  const followers = await followersRes.json();
-
-  const followingRes = await fetch(`${API}/profile/following`, { headers });
-  const following = await followingRes.json();
 
   const postsRes = await fetch(`${API}/posts`, { headers });
   const posts = await postsRes.json();
@@ -126,9 +121,9 @@ async function loadProfile() {
     <h2>@${profile.username}</h2>
 
     <div class="stats">
-      <div><b>${profile.posts}</b><br>Posts</div>
-      <div><b>${profile.followers}</b><br>Followers</div>
-      <div><b>${profile.following}</b><br>Following</div>
+      <div><b>${profile.posts || 0}</b><br>Posts</div>
+      <div><b>${profile.followers || 0}</b><br>Followers</div>
+      <div><b>${profile.following || 0}</b><br>Following</div>
     </div>
 
     <hr>
@@ -140,18 +135,6 @@ async function loadProfile() {
         <small>❤️ ${p.likes_count || 0}</small>
       </div>
     `).join("")}
-
-    <hr>
-
-    <h3>Seguidores</h3>
-    <ul>
-      ${followers.map(f => `<li>@${f.username}</li>`).join("")}
-    </ul>
-
-    <h3>Siguiendo</h3>
-    <ul>
-      ${following.map(f => `<li>@${f.username}</li>`).join("")}
-    </ul>
   `;
 }
 
@@ -323,4 +306,5 @@ if (getToken()) {
   showApp();
   showFeed();
 }
+
 

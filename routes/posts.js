@@ -21,7 +21,7 @@ router.get("/users", async (req, res) => {
 });
 
 // =========================
-// POSTS LISTAR (FIX LIKE COUNT REAL)
+// POSTS LISTAR (CON JOIN Y COUNT DE LIKES)
 // =========================
 router.get("/posts", auth, async (req, res) => {
   try {
@@ -79,7 +79,7 @@ router.get("/posts/:id", auth, async (req, res) => {
 });
 
 // =========================
-// PROFILE (SIN CAMBIOS)
+// PROFILE (CONTEO DE POSTS Y SEGUIDORES)
 // =========================
 router.get("/profile", auth, async (req, res) => {
   try {
@@ -107,26 +107,28 @@ router.get("/profile", auth, async (req, res) => {
 });
 
 // =========================
-// CREATE POST
+// CREATE POST (REQUISITO 5.1 - Stored Procedure)
 // =========================
 router.post("/posts", auth, async (req, res) => {
   try {
     const { content } = req.body;
-    const user_id = req.user.id;
+    const user_id = req.user.id; // Extraído del token por el middleware auth
 
-    const result = await pool.query(
-      "INSERT INTO posts(user_id, content) VALUES ($1, $2) RETURNING *",
+    // Llamada al Stored Procedure definido en la base de datos
+    await pool.query(
+      "CALL create_post($1, $2)",
       [user_id, content]
     );
 
-    res.status(201).json(result.rows[0]);
+    res.status(201).json({ message: "Post creado correctamente" });
+
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
 // =========================
-// UPDATE POST
+// UPDATE POST (CON VERIFICACIÓN DE AUTORÍA)
 // =========================
 router.put("/posts/:id", auth, async (req, res) => {
   try {
@@ -139,8 +141,9 @@ router.put("/posts/:id", auth, async (req, res) => {
       return res.status(404).json({ error: "Post no encontrado" });
     }
 
+    // Seguridad: Solo el dueño puede editar
     if (post.rows[0].user_id !== req.user.id) {
-      return res.status(403).json({ error: "No autorizado" });
+      return res.status(403).json({ error: "No autorizado para editar este post" });
     }
 
     const result = await pool.query(
@@ -155,7 +158,7 @@ router.put("/posts/:id", auth, async (req, res) => {
 });
 
 // =========================
-// DELETE POST
+// DELETE POST (CON VERIFICACIÓN DE AUTORÍA)
 // =========================
 router.delete("/posts/:id", auth, async (req, res) => {
   try {
@@ -167,22 +170,25 @@ router.delete("/posts/:id", auth, async (req, res) => {
       return res.status(404).json({ error: "Post no encontrado" });
     }
 
+    // Seguridad: Solo el dueño puede borrar
     if (post.rows[0].user_id !== req.user.id) {
-      return res.status(403).json({ error: "No autorizado" });
+      return res.status(403).json({ error: "No autorizado para eliminar este post" });
     }
 
     await pool.query("DELETE FROM posts WHERE id = $1", [id]);
 
-    res.json({ message: "Post eliminado" });
+    res.json({ message: "Post eliminado con éxito" });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
 // =========================
-// FOLLOW
+// FOLLOW (REQUISITO 5.3 - TRANSACCIÓN CON ROLLBACK)
 // =========================
 router.post("/follow/:id", auth, async (req, res) => {
+  const client = await pool.connect();
+
   try {
     const follower_id = req.user.id;
     const following_id = req.params.id;
@@ -191,21 +197,30 @@ router.post("/follow/:id", auth, async (req, res) => {
       return res.status(400).json({ error: "No te podés seguir a vos mismo" });
     }
 
-    await pool.query(
+    await client.query("BEGIN"); // Inicio de transacción
+
+    await client.query(
       `INSERT INTO followers (follower_id, following_id)
        VALUES ($1, $2)
        ON CONFLICT DO NOTHING`,
       [follower_id, following_id]
     );
 
+    await client.query("COMMIT"); // Éxito: confirmar cambios
+
     res.json({ message: "Ahora sigues a este usuario" });
+
   } catch (error) {
+    await client.query("ROLLBACK"); // Error: deshacer cambios
     res.status(500).json({ error: error.message });
+
+  } finally {
+    client.release(); // Liberar conexión al pool
   }
 });
 
 // =========================
-// LIKE (SIN CAMBIOS EN FRONT, SOLO DB CORRECTA)
+// LIKE (LÓGICA TOGGLE)
 // =========================
 router.post("/likes/:postId", auth, async (req, res) => {
   try {
@@ -218,6 +233,7 @@ router.post("/likes/:postId", auth, async (req, res) => {
     );
 
     if (existing.rows.length > 0) {
+      // Si ya existe, quitamos el like
       await pool.query(
         "DELETE FROM likes WHERE user_id = $1 AND post_id = $2",
         [user_id, post_id]
@@ -226,6 +242,7 @@ router.post("/likes/:postId", auth, async (req, res) => {
       return res.json({ message: "Like eliminado" });
     }
 
+    // Si no existe, agregamos el like
     await pool.query(
       "INSERT INTO likes (user_id, post_id) VALUES ($1, $2)",
       [user_id, post_id]
@@ -238,35 +255,5 @@ router.post("/likes/:postId", auth, async (req, res) => {
   }
 });
 
-router.get("/profile/followers", auth, async (req, res) => {
-  const userId = req.user.id;
-
-  const result = await pool.query(`
-    SELECT u.id, u.username
-    FROM seguidores s
-    JOIN usuarios u ON u.id = s.seguidor_id
-    WHERE s.seguido_id = $1
-  `, [userId]);
-
-  res.json(result.rows);
-});
-
-router.get("/profile/following", auth, async (req, res) => {
-  const userId = req.user.id;
-
-  const result = await pool.query(`
-    SELECT u.id, u.username
-    FROM seguidores s
-    JOIN usuarios u ON u.id = s.seguido_id
-    WHERE s.seguidor_id = $1
-  `, [userId]);
-
-  res.json(result.rows);
-});
-
-
-
-
-
-
 module.exports = router;
+
