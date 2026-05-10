@@ -98,7 +98,7 @@ function showApp() {
 }
 
 // =========================
-// PROFILE (Ajustado a tus rutas de backend)
+// PROFILE
 // =========================
 async function loadProfile() {
   const token = getToken();
@@ -106,7 +106,7 @@ async function loadProfile() {
 
   const headers = { Authorization: `Bearer ${token}` };
 
-  // Tu backend ya devuelve posts, seguidores y seguidos en el endpoint /profile
+  //  backend ya devuelve posts, seguidores y seguidos en el endpoint /profile
   const profileRes = await fetch(`${API}/profile`, { headers });
   const profile = await profileRes.json();
 

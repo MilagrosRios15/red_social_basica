@@ -12,7 +12,7 @@ const pool = new Pool({
   database: process.env.DB_NAME,
 });
 
-// (Opcional pero útil) para ver errores reales de conexión
+// para ver errores reales de conexión
 pool.on("error", (err) => {
   console.error("❌ Error inesperado en PostgreSQL:", err);
 });
