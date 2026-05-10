@@ -11,7 +11,7 @@ Permite registrar usuarios, iniciar sesión con JWT, crear publicaciones, dar li
 ### 1. Clonar repositorio
 
 ```bash
-git clone URL_DEL_REPOSITORIO
+git clone https://github.com/MilagrosRios15/red_social_basica
 ```
 
 ### 2. Entrar al proyecto
